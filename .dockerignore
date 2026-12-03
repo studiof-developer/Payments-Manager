@@ -1,0 +1,12 @@
+node_modules
+.git
+.superpowers
+.env
+*.db
+*.db-*
+test
+dist
+data
+backups
+docs
+branding
