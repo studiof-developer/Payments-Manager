@@ -37,9 +37,15 @@ export const fileToDataUrl = (file) => new Promise((resolve, reject) => {
   reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
   reader.readAsDataURL(file);
 });
-/** Sitios que no dejan cargar su icono (CapCut, ChatGPT, WhatsApp) se piden al servicio de iconos de DuckDuckGo. */
-export const logoSources = (domain) => (/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(domain || '')
-  ? [`https://${domain}/favicon.ico`, `https://icons.duckduckgo.com/ip3/${domain}.ico`] : []);
+// estos sitios no dejan cargar su icono desde otra página: pedirlo solo deja un error en la consola
+const NO_ICON = ['capcut.com', 'chatgpt.com', 'whatsapp.com'];
+
+/** Icono del sitio del proveedor; de respaldo, el servicio de iconos de DuckDuckGo. */
+export const logoSources = (domain) => {
+  if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(domain || '')) return [];
+  const own = NO_ICON.includes(domain.toLowerCase()) ? [] : [`https://${domain}/favicon.ico`];
+  return [...own, `https://icons.duckduckgo.com/ip3/${domain}.ico`];
+};
 
 export const methodOf = (s) => (s.last4 ? `${s.bank ?? ''} ••${s.last4}`.trim() : s.pay_method || s.bank || '');
 
