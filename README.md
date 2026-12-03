@@ -129,16 +129,12 @@ erDiagram
 
 ## Primer ingreso
 
-Al arrancar por primera vez, si ningún administrador puede entrar todavía, se crea este usuario de prueba (la clave se guarda cifrada con scrypt):
-
-| Usuario | Contraseña inicial |
-|---|---|
-| `admin` | `123456` |
+Al arrancar por primera vez, si ningún administrador puede entrar todavía, se crea un administrador inicial (con la clave cifrada con scrypt). Sus credenciales las entrega quien administra el proyecto.
 
 La app **obliga a cambiar la contraseña** en ese primer ingreso; hasta entonces no se puede ver ni modificar nada.
 
 > [!WARNING]
-> Esta clave inicial es pública. **Entre y cámbiela apenas termine el despliegue**: quien llegue primero a la dirección puede quedarse con la cuenta.
+> **Entre y cambie la contraseña apenas termine el despliegue.**
 
 Después, en **Equipo**: agregue a cada persona con su usuario (o correo) y rol, abra su ficha y use **Crear invitación**. El enlace sirve una sola vez, vence en 7 días y con él la persona crea su propia contraseña.
 
@@ -153,7 +149,7 @@ flowchart LR
 2. **Environment**: definir como mínimo `SESSION_SECRET` (texto largo y aleatorio).
 3. **Advanced → Volumes**: montar un volumen persistente en `/data`. *Sin él se pierden los datos en cada despliegue.*
 4. **Domains**: asignar el dominio, puerto `3000`, HTTPS con Let's Encrypt. En producción la sesión solo funciona sobre HTTPS.
-5. **Deploy**, entrar con el usuario inicial y cambiar la contraseña.
+5. **Deploy**, entrar con el administrador inicial y cambiar la contraseña.
 6. Activar **Auto Deploy** para publicar cada `git push`.
 
 Mantener **una sola réplica**: el planificador corre dentro de la app y SQLite no se comparte.

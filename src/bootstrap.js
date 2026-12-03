@@ -1,7 +1,7 @@
 import { ensureOwners, seedCatalog, suggestDomains } from './db.js';
 import { importXlsx } from './importer.js';
 
-// usuario de prueba "admin" (clave inicial documentada en el README); la app obliga a cambiarla al primer ingreso
+// administrador inicial: la app obliga a cambiar la clave en el primer ingreso
 const INITIAL_HASH = 'scrypt$1711aa6918c5436753ae00ab65ae2438$3c16ecb131a0b8618aeca240c52d7e23a312d96533e9db93c61dc14a5368ffd9';
 
 /** Si ningún administrador puede entrar todavía, deja listo el usuario "admin". */
