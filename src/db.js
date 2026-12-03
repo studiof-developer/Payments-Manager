@@ -66,11 +66,13 @@ const DOMAINS = [[/artlist/i, 'artlist.io'], [/capcut/i, 'capcut.com'], [/canva/
   [/hosting(er|uer)|vps kvm/i, 'hostinger.com'], [/claude/i, 'claude.ai'], [/meta ads/i, 'facebook.com'], [/whatsapp/i, 'whatsapp.com'],
   [/chatgpt/i, 'chatgpt.com'], [/google workspace/i, 'workspace.google.com'], [/shopify/i, 'shopify.com'], [/clientify/i, 'clientify.com']];
 
+export const domainFor = (name) => DOMAINS.find(([re]) => re.test(name))?.[1] ?? null;
+
 export function suggestDomains(db) {
   const set = db.prepare('UPDATE subscription SET domain = ? WHERE id = ? AND domain IS NULL');
   for (const s of db.prepare('SELECT id, name FROM subscription').all()) {
-    const hit = DOMAINS.find(([re]) => re.test(s.name));
-    if (hit) set.run(hit[1], s.id);
+    const domain = domainFor(s.name);
+    if (domain) set.run(domain, s.id);
   }
 }
 

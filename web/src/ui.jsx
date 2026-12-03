@@ -16,6 +16,7 @@ const PATHS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.2 2.6 3.5 5.2"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  up: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
   down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zm0 0 11-3v3M16 13h.01"/>',
   out: '<path d="M10 5H5v14h5M15 8l4 4-4 4M19 12H9"/>',
@@ -126,12 +127,12 @@ export function useSubmit(action) {
   return { error, setError, busy, submit };
 }
 
-export const Sheet = ({ title, sub, onClose, submit, error, busy, left, children }) => (
+export const Sheet = ({ title, sub, onClose, submit, error, busy, left, action = 'Guardar', disabled, children }) => (
   <Layer label={title} onClose={onClose}>
     <form className="sheet" onSubmit={submit}>
       <Head title={title} sub={sub} onClose={onClose} />
       <div className="db">{error && <div className="err-box" role="alert">{error}</div>}{children}</div>
-      <div className="df">{left}<button type="button" className="btn" onClick={onClose}>Cancelar</button><button className="btn pri" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
+      <div className="df">{left}<button type="button" className="btn" onClick={onClose}>Cancelar</button><button className="btn pri" disabled={busy || disabled}>{busy ? 'Guardando…' : action}</button></div>
     </form>
   </Layer>
 );

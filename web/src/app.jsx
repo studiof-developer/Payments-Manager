@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 import { api, AuthError, canEdit, dmy, isAdmin, methodOf, money, status, urgentOf } from './lib.js';
-import { Alerts, PersonForm, ROLE, RuleForm, Settings, Share, Team } from './admin.jsx';
+import { Alerts, ImportForm, PersonForm, ROLE, RuleForm, Settings, Share, Team } from './admin.jsx';
 import { Detail, EditPayment, PayForm, SubForm } from './forms.jsx';
 import { Head, Icon, Layer, Logo, useSubmit } from './ui.jsx';
 import { ADMIN_NAV, NAV, VIEWS } from './views.jsx';
@@ -287,6 +287,7 @@ export default function App() {
       {layer?.type === 'sub' && <SubForm key={`s${layer.id}-${layer.copy}`} data={data} sub={current} copy={data.subs.find((s) => s.id === layer.copy)} onClose={close} onSave={save} onArchive={archive} />}
       {layer?.type === 'payment' && byId(data.payments) && <EditPayment key={`e${layer.id}`} data={data} payment={byId(data.payments)} onClose={close} act={act} />}
       {layer?.type === 'person' && <PersonForm key={`u${layer.id}`} data={data} person={byId(data.people)} onClose={close} act={act} />}
+      {layer?.type === 'import' && <ImportForm onClose={close} act={act} />}
       {layer?.type === 'rule' && <RuleForm key={`r${layer.id}`} data={data} rule={byId(data.rules)} onClose={close} act={act} />}
       {layer?.type === 'share' && <Share key={layer.url} title={layer.title} url={layer.url} help={layer.help} onClose={close} />}
       {layer?.type === 'pay' && current && <PayForm key={`p${layer.id}`} data={data} sub={current} onClose={close} onPay={pay} />}

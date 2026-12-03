@@ -1,6 +1,7 @@
 import { DEFAULT_TEMPLATE, formatMessage } from './alerts.js';
 import { digest, randomToken, seal, unseal } from './auth.js';
 import { tx } from './db.js';
+import { importUpload } from './importer.js';
 import { runDaily } from './telegram.js';
 import { str } from './validate.js';
 
@@ -157,6 +158,18 @@ export function adminRoutes(app, db, { route, adminOnly, audit, sessionSecret, n
     const sent = await runDaily(db, bot(), now());
     audit(req, 'Envío manual de pendientes', `${sent} enviados`);
     return { sent };
+  }));
+
+  // ---- importar Excel ----
+  app.post('/api/import', admin(async (req) => {
+    const m = /^data:[^,]{0,120};base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(req.body.file ?? ''));
+    const buffer = m && Buffer.from(m[1], 'base64');
+    // un .xlsx es un zip: empieza por PK
+    if (!buffer || buffer.length > 3 * 1024 * 1024 || buffer.toString('latin1', 0, 2) !== 'PK') throw new Error('Suba un archivo Excel (.xlsx) de máximo 3 MB');
+    const preview = req.body.preview !== false;
+    const out = await importUpload(db, buffer, today(), preview);
+    if (!preview) audit(req, 'Excel importado', `${out.nuevas.length} membresías`);
+    return out;
   }));
 
   // ---- reglas ----

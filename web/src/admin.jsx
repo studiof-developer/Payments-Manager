@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, daysBetween, dm, money, uniq, urgentOf } from './lib.js';
+import { api, daysBetween, dm, fileToDataUrl, money, uniq, urgentOf } from './lib.js';
 import { Avatar, Field, Head, Icon, Layer, Select, Sheet, useSubmit } from './ui.jsx';
 import { PageHead } from './views.jsx';
 
@@ -92,6 +92,48 @@ export function Share({ title, url, help, onClose }) {
       <div className="db"><Field label="Copie y envíe" readOnly value={url} onFocus={(e) => e.target.select()} help={help} /></div>
       <div className="df"><button type="button" className="btn" onClick={copy}>{copied ? 'Copiado' : 'Copiar'}</button><button type="button" className="btn pri" onClick={onClose}>Listo</button></div>
     </Layer>
+  );
+}
+
+// ---------- importar Excel ----------
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+export function ImportForm({ onClose, act }) {
+  const [file, setFile] = useState('');
+  const [found, setFound] = useState(null);
+  const [reading, setReading] = useState(false);
+  const count = found?.nuevas.length ?? 0;
+  const form = useSubmit(() => act.submit(() => api('/import', { file, preview: false }),
+    { title: 'Excel importado', desc: plural(count, 'membresía nueva', 'membresías nuevas') }));
+  const choose = async (e) => {
+    const picked = e.target.files[0];
+    setFound(null); setFile(''); form.setError('');
+    if (!picked) return;
+    if (picked.size > 3 * 1024 * 1024) return form.setError('El archivo pesa más de 3 MB');
+    setReading(true);
+    try {
+      const data = await fileToDataUrl(picked);
+      setFound(await api('/import', { file: data, preview: true }));
+      setFile(data);
+    } catch (err) { form.setError(err.message); }
+    setReading(false);
+  };
+  const created = found && [['Áreas nuevas', found.areas], ['Formas de pago nuevas', found.metodos], ['Personas nuevas', found.personas]].filter(([, l]) => l.length);
+  return (
+    <Sheet title="Importar Excel" sub="Primero se muestra qué se va a crear" onClose={onClose} {...form}
+      action={count ? `Importar ${plural(count, 'membresía', 'membresías')}` : 'Importar'} disabled={!count || reading}>
+      <Field label="Archivo .xlsx" help="Primera hoja, con estas columnas: Área, Herramienta / cuenta, Uso, Frecuencia, Importe / umbral, Moneda, Fecha o condición, Tipo, Método de pago, Banco / emisor, Últimos 4 dígitos, Responsable">
+        <input type="file" accept=".xlsx" onChange={choose} /></Field>
+      {reading && <p className="sub" role="status">Leyendo…</p>}
+      {found && <div aria-live="polite">
+        <p><b>{plural(count, 'membresía nueva', 'membresías nuevas')}</b>{found.repetidas > 0 && ` · ${plural(found.repetidas, 'ya existía y no se toca', 'ya existían y no se tocan')}`}</p>
+        {found.errores.length > 0 && <><div className="group">{plural(found.errores.length, 'fila no se importará', 'filas no se importarán')}</div>
+          <div className="card">{found.errores.map((x) => <div className="row" key={x.row}><span className="t"><b>Fila {x.row}{x.name && ` · ${x.name}`}</b><small>{x.why}</small></span></div>)}</div></>}
+        {created.map(([title, list]) => <div key={title}><div className="group">{title}</div><p>{list.join(', ')}</p></div>)}
+        {count > 0 && <><div className="group">Membresías</div>
+          <div className="card">{found.nuevas.map((s) => <div className="row" key={`${s.area}|${s.name}`}><span className="t"><b>{s.name}</b><small>{[s.area, s.owner].filter(Boolean).join(' · ')}</small></span></div>)}</div></>}
+      </div>}
+    </Sheet>
   );
 }
 

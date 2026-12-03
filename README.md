@@ -168,7 +168,7 @@ Mantener **una sola réplica**: el planificador corre dentro de la app y SQLite 
 
 ### Cargar sus membresías
 
-Puede crearlas desde la web, o importar un Excel con estas columnas en la primera hoja (hay un ejemplo en `test/fixtures/informe.xlsx`):
+Puede crearlas una por una, o en **Membresías → Importar Excel** subir su informe (`.xlsx`, máx. 3 MB). Antes de guardar se muestra qué se va a crear: membresías, áreas, formas de pago y personas. Lo que ya existe (misma área y nombre) no se toca, y las filas con problemas se listan con su número. La primera hoja debe tener estas columnas (hay un ejemplo en `test/fixtures/informe.xlsx`):
 
 `Área · Herramienta / cuenta · Uso · Frecuencia · Importe / umbral · Moneda · Fecha o condición · Tipo · Método de pago · Banco / emisor · Últimos 4 dígitos · Responsable`
 

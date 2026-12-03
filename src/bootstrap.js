@@ -1,4 +1,4 @@
-import { ensureOwners, seedCatalog, suggestDomains } from './db.js';
+import { ensureOwners, seedCatalog } from './db.js';
 import { importXlsx } from './importer.js';
 
 // administrador inicial: la app obliga a cambiar la clave en el primer ingreso
@@ -20,7 +20,6 @@ export async function bootstrap(db, cfg, today) {
   let imported = 0, seededAdmin = false;
   if (cfg.importXlsx && count(db, 'subscription') === 0) {
     imported = await importXlsx(db, cfg.importXlsx, today);
-    suggestDomains(db);
     seedCatalog(db);
   }
   if (cfg.adminChatId && !db.prepare('SELECT 1 FROM recipient WHERE telegram_chat_id IS NOT NULL OR is_admin = 1').get()) {

@@ -99,13 +99,15 @@ function Subs({ data, act, ui, setUi }) {
     <>
       <PageHead view="membresias" title="Membresías" sub="Cree, personalice y archive todo lo que paga la empresa">
         <Seg label="Vista" options={[['cards', 'Tarjetas'], ['table', 'Lista']]} value={f.mode} onChange={(mode) => set({ mode })} />
+        {isAdmin(data) && <button type="button" className="btn" onClick={() => act.layer({ type: 'import' })}><Icon n="up" />Importar Excel</button>}
         {isAdmin(data) && <button type="button" className="btn pri" onClick={() => act.edit(null)}><Icon n="plus" />Nueva</button>}
       </PageHead>
       <section className="card">
         <div className="tools"><input placeholder="Buscar nombre, responsable o tarjeta…" aria-label="Buscar" value={f.q} onChange={(e) => set({ q: e.target.value })} />
           <Seg label="Estado" options={[['todas', 'Todas'], ['vencida', 'Vencidas'], ['pronto', 'Por vencer'], ['aldia', 'Al día'], ['sinfecha', 'Sin fecha'], ['archivada', 'Archivadas']]} value={f.st} onChange={(st) => set({ st })} />
           <select aria-label="Área" value={f.area} onChange={(e) => set({ area: e.target.value })}><option value="">Todas las áreas</option>{uniq(data.subs.map((s) => s.area)).map((a) => <option key={a}>{a}</option>)}</select></div>
-        {!rows.length && <div className="empty"><h3>Sin resultados</h3>Pruebe otro filtro.</div>}
+        {!rows.length && (data.subs.length ? <div className="empty"><h3>Sin resultados</h3>Pruebe otro filtro.</div>
+          : <div className="empty"><h3>Aún no hay membresías</h3>{isAdmin(data) ? 'Créelas una por una o impórtelas desde su Excel.' : 'El administrador todavía no las ha creado.'}</div>)}
         {rows.length > 0 && f.mode === 'cards' && <div className="gallery">{rows.map((s) => <Card key={s.id} data={data} s={s} onOpen={() => act.open(s)} onEdit={() => act.edit(s)} onPay={() => act.pay(s)} />)}</div>}
         {rows.length > 0 && f.mode === 'table' && <div className="scroll"><table className="cards"><thead><tr><Th k="name" {...th}>Nombre</Th><th>Estado</th><Th k="next_due" {...th}>Próximo cobro</Th><th>Responsable</th><th>Método</th><Th k="est_amount" className="r" {...th}>Valor</Th></tr></thead>
           <tbody>{rows.map((s) => <tr key={s.id} data-open tabIndex={0} onClick={() => act.open(s)} onKeyDown={(e) => e.key === 'Enter' && act.open(s)}>
