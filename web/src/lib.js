@@ -37,6 +37,10 @@ export const fileToDataUrl = (file) => new Promise((resolve, reject) => {
   reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
   reader.readAsDataURL(file);
 });
+/** Sitios que no dejan cargar su icono (CapCut, ChatGPT, WhatsApp) se piden al servicio de iconos de DuckDuckGo. */
+export const logoSources = (domain) => (/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(domain || '')
+  ? [`https://${domain}/favicon.ico`, `https://icons.duckduckgo.com/ip3/${domain}.ico`] : []);
+
 export const methodOf = (s) => (s.last4 ? `${s.bank ?? ''} ••${s.last4}`.trim() : s.pay_method || s.bank || '');
 
 const AREA_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#8a5cf6', '#d6455f', '#0f9d8a', '#e0851a'];

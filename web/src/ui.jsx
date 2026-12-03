@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { canEdit, colorOf, money, status } from './lib.js';
+import { canEdit, colorOf, logoSources, money, status } from './lib.js';
 
 const PATHS = {
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -35,13 +35,14 @@ export const Avatar = ({ name }) => (
 
 /** Logo propio; si no, el icono del sitio del proveedor; si no carga, las iniciales. */
 export function Logo({ data, s, big }) {
-  const src = s.logo || (/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(s.domain || '') ? `https://${s.domain}/favicon.ico` : '');
-  const [state, setState] = useState({});
+  const sources = s.logo ? [s.logo] : logoSources(s.domain);
+  const [state, setState] = useState({ bad: [] });
+  const src = sources.find((u) => !state.bad.includes(u));
   return (
     <span className={`logo${big ? ' big' : ''}`} style={{ '--c': colorOf(data, s) }}>
       {initials(s.name)}
-      {src && state.bad !== src && <img key={src} src={src} alt="" referrerPolicy="no-referrer" className={state.ok === src ? 'ok' : ''}
-        onLoad={() => setState({ ok: src })} onError={() => setState({ bad: src })} />}
+      {src && <img key={src} src={src} alt="" referrerPolicy="no-referrer" className={state.ok === src ? 'ok' : ''}
+        onLoad={() => setState((x) => ({ ...x, ok: src }))} onError={() => setState((x) => ({ ...x, bad: [...x.bad, src] }))} />}
     </span>
   );
 }

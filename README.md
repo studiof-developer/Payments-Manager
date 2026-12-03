@@ -209,6 +209,7 @@ npm test
 - Freno a fuerza bruta: 5 intentos fallidos por IP cada 15 minutos.
 - Los permisos se validan en el servidor; los comprobantes se verifican por contenido y se entregan siempre como descarga.
 - La app **no mueve dinero** ni guarda números completos de tarjeta (solo los últimos 4 dígitos).
+- Los logos los pide el navegador al sitio del proveedor y, si no responde, a `icons.duckduckgo.com` (solo se envía el dominio del proveedor). Un logo subido en *Personalizar* evita ambas consultas.
 - No suba al repositorio el archivo `.env`, bases de datos ni informes con datos reales.
 
 ## Respaldos
